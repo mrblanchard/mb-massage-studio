@@ -3,6 +3,10 @@ import { z } from "zod";
 export const giftCardButtonSchema = z.object({
   label: z.string().min(1, "Button text is required"),
   url: z.string().min(1, "Gift card link is required").url("Enter a valid URL"),
+  // Optional decorative card shown above the button.
+  showCard: z.boolean().optional(),
+  cardTitle: z.string().optional(),
+  cardLogoUrl: z.string().optional(),
 });
 
 export const venmoButtonSchema = z.object({
@@ -22,6 +26,7 @@ export const columnSchema = z.object({
   // Server-derived at render time (see resolvePageSections) — not user-editable.
   venmoQr: z.string().nullable().optional(),
   squareQr: z.string().nullable().optional(),
+  accentColor: z.string().nullable().optional(),
 });
 
 export type GiftCardButton = z.infer<typeof giftCardButtonSchema>;

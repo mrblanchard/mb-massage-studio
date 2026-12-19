@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -98,6 +99,11 @@ export default function LoginPage() {
               <Button type="submit" disabled={isPending}>
                 {isPending ? "Signing in..." : "Sign in"}
               </Button>
+              <p className="text-center text-sm">
+                <Link href="/admin/forgot-password" className="text-muted-foreground hover:underline">
+                  Forgot your password?
+                </Link>
+              </p>
             </FieldGroup>
           </form>
         </CardContent>

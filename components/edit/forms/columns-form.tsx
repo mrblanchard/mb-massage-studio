@@ -16,6 +16,7 @@ import { RichTextEditor } from "@/components/edit/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { columnsSchema, type ColumnsContent } from "@/lib/sections/schemas/columns";
 import type { SectionEditFormProps } from "@/lib/sections/types";
 
@@ -123,6 +124,7 @@ function GiftCardButtonEditor({
   columnIndex: number;
 }) {
   const giftCardButton = useWatch({ control, name: `columns.${columnIndex}.giftCardButton` });
+  const showCard = useWatch({ control, name: `columns.${columnIndex}.giftCardButton.showCard` });
 
   if (!giftCardButton) {
     return (
@@ -133,6 +135,9 @@ function GiftCardButtonEditor({
           setValue(`columns.${columnIndex}.giftCardButton`, {
             label: "Buy a Gift Card",
             url: "",
+            showCard: true,
+            cardTitle: "",
+            cardLogoUrl: "",
           })
         }
       >
@@ -181,6 +186,49 @@ function GiftCardButtonEditor({
         Opens your online gift card page in a new tab, where customers pick a service or amount
         and pay by card.
       </p>
+      <Controller
+        control={control}
+        name={`columns.${columnIndex}.giftCardButton.showCard`}
+        render={({ field }) => (
+          <Field orientation="horizontal">
+            <Switch
+              id={`giftCardShowCard-${columnIndex}`}
+              checked={!!field.value}
+              onCheckedChange={(checked) => field.onChange(checked)}
+            />
+            <FieldLabel htmlFor={`giftCardShowCard-${columnIndex}`} className="mb-0">
+              Show a gift card picture above the button
+            </FieldLabel>
+          </Field>
+        )}
+      />
+      {showCard && (
+        <>
+          <Controller
+            control={control}
+            name={`columns.${columnIndex}.giftCardButton.cardTitle`}
+            render={({ field }) => (
+              <Field>
+                <FieldLabel>Name on the card</FieldLabel>
+                <Input placeholder="Your studio name" {...field} value={field.value ?? ""} />
+              </Field>
+            )}
+          />
+          <Controller
+            control={control}
+            name={`columns.${columnIndex}.giftCardButton.cardLogoUrl`}
+            render={({ field }) => (
+              <Field>
+                <FieldLabel>Logo on the card (optional)</FieldLabel>
+                <ImageUpload value={field.value} onChange={field.onChange} />
+                <p className="text-xs text-muted-foreground">
+                  A logo with a transparent background works best. It is shown in white.
+                </p>
+              </Field>
+            )}
+          />
+        </>
+      )}
     </div>
   );
 }

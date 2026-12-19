@@ -48,6 +48,13 @@ export async function resolvePageSections(sections: RawSection[]): Promise<RawSe
         };
       }
 
+      if (section.type === "cta" && section.content.layout === "feature") {
+        return {
+          ...section,
+          content: { ...section.content, accentColor: await getAccentColor() },
+        };
+      }
+
       if (section.type === "columns") {
         const parsed = columnsSchema.safeParse(section.content);
         if (!parsed.success) {
@@ -64,6 +71,7 @@ export async function resolvePageSections(sections: RawSection[]): Promise<RawSe
             squareQr: column.squareButton
               ? await generateQrDataUrl(column.squareButton.checkoutUrl, accentColor)
               : null,
+            accentColor: column.giftCardButton?.showCard ? accentColor : null,
           })),
         );
 

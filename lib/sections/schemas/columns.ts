@@ -1,16 +1,8 @@
 import { z } from "zod";
 
-export const payPalButtonSchema = z.object({
-  hostedButtonId: z.string().min(1, "PayPal hosted button ID is required"),
-  itemName: z.string().min(1, "Item name is required"),
-  options: z
-    .array(
-      z.object({
-        label: z.string().min(1, "Label is required"),
-        value: z.string().min(1, "Value is required"),
-      })
-    )
-    .min(1, "At least one option is required"),
+export const giftCardButtonSchema = z.object({
+  label: z.string().min(1, "Button text is required"),
+  url: z.string().min(1, "Gift card link is required").url("Enter a valid URL"),
 });
 
 export const venmoButtonSchema = z.object({
@@ -24,7 +16,7 @@ export const squareButtonSchema = z.object({
 export const columnSchema = z.object({
   imageUrl: z.string().optional(),
   content: z.string().optional(),
-  payPalButton: payPalButtonSchema.optional(),
+  giftCardButton: giftCardButtonSchema.optional(),
   venmoButton: venmoButtonSchema.optional(),
   squareButton: squareButtonSchema.optional(),
   // Server-derived at render time (see resolvePageSections) — not user-editable.
@@ -32,7 +24,7 @@ export const columnSchema = z.object({
   squareQr: z.string().nullable().optional(),
 });
 
-export type PayPalButton = z.infer<typeof payPalButtonSchema>;
+export type GiftCardButton = z.infer<typeof giftCardButtonSchema>;
 export type VenmoButton = z.infer<typeof venmoButtonSchema>;
 export type SquareButton = z.infer<typeof squareButtonSchema>;
 

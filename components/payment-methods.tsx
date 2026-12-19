@@ -1,10 +1,10 @@
 import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
-import type { PayPalButton, SquareButton, VenmoButton } from "@/lib/sections/schemas/columns";
+import type { GiftCardButton, SquareButton, VenmoButton } from "@/lib/sections/schemas/columns";
 
 interface PaymentMethodsProps {
-  payPalButton?: PayPalButton;
+  giftCardButton?: GiftCardButton;
   venmoButton?: VenmoButton;
   squareButton?: SquareButton;
   venmoQr: string | null;
@@ -27,55 +27,31 @@ function QrImage({ src, alt }: { src: string; alt: string }) {
 }
 
 export function PaymentMethods({
-  payPalButton,
+  giftCardButton,
   venmoButton,
   squareButton,
   venmoQr,
   squareQr,
 }: PaymentMethodsProps) {
-  if (!payPalButton && !venmoButton && !squareButton) {
+  if (!giftCardButton && !venmoButton && !squareButton) {
     return null;
   }
 
   return (
     <div className="flex flex-col gap-6">
-      {payPalButton && (
-        <div className="flex flex-col gap-3">
-          <form
-            action="https://www.paypal.com/cgi-bin/webscr"
-            method="post"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex flex-col gap-3"
-          >
-            <input type="hidden" name="cmd" value="_s-xclick" />
-            <input type="hidden" name="hosted_button_id" value={payPalButton.hostedButtonId} />
-            <input type="hidden" name="on0" value={payPalButton.itemName} />
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`os0-${payPalButton.hostedButtonId}`} className="text-base font-medium">
-                {payPalButton.itemName}
-              </label>
-              <select
-                id={`os0-${payPalButton.hostedButtonId}`}
-                name="os0"
-                className="h-10 w-full max-w-xs rounded-lg border border-input bg-transparent px-2.5 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-              >
-                {payPalButton.options.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <input type="hidden" name="currency_code" value="USD" />
-            <Button type="submit" className="h-10 w-full max-w-xs text-base">
-              Buy Now with PayPal
-            </Button>
-          </form>
-        </div>
+      {giftCardButton && (
+        <Button
+          className="h-10 w-full max-w-xs text-base"
+          nativeButton={false}
+          render={
+            <a href={giftCardButton.url} target="_blank" rel="noopener noreferrer">
+              {giftCardButton.label}
+            </a>
+          }
+        />
       )}
 
-      {payPalButton && (venmoButton || squareButton) && (
+      {giftCardButton && (venmoButton || squareButton) && (
         <div className="h-px w-full max-w-xs bg-border" />
       )}
 

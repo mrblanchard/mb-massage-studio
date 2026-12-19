@@ -34,7 +34,7 @@ export function ColumnsEditForm({
       columns: content.columns.map((column) => ({
         imageUrl: column.imageUrl ?? "",
         content: column.content ?? "",
-        payPalButton: column.payPalButton,
+        giftCardButton: column.giftCardButton,
         venmoButton: column.venmoButton,
         squareButton: column.squareButton,
       })),
@@ -92,7 +92,7 @@ export function ColumnsEditForm({
                 </Field>
               )}
             />
-            <PayPalButtonEditor control={control} setValue={setValue} columnIndex={index} />
+            <GiftCardButtonEditor control={control} setValue={setValue} columnIndex={index} />
             <VenmoButtonEditor control={control} setValue={setValue} columnIndex={index} />
             <SquareButtonEditor control={control} setValue={setValue} columnIndex={index} />
           </div>
@@ -113,7 +113,7 @@ export function ColumnsEditForm({
   );
 }
 
-function PayPalButtonEditor({
+function GiftCardButtonEditor({
   control,
   setValue,
   columnIndex,
@@ -122,22 +122,21 @@ function PayPalButtonEditor({
   setValue: UseFormSetValue<ColumnsContent>;
   columnIndex: number;
 }) {
-  const payPalButton = useWatch({ control, name: `columns.${columnIndex}.payPalButton` });
+  const giftCardButton = useWatch({ control, name: `columns.${columnIndex}.giftCardButton` });
 
-  if (!payPalButton) {
+  if (!giftCardButton) {
     return (
       <Button
         type="button"
         variant="outline"
         onClick={() =>
-          setValue(`columns.${columnIndex}.payPalButton`, {
-            hostedButtonId: "",
-            itemName: "Purchase a Gift Card",
-            options: [{ label: "", value: "" }],
+          setValue(`columns.${columnIndex}.giftCardButton`, {
+            label: "Buy a Gift Card",
+            url: "",
           })
         }
       >
-        <Plus /> Add PayPal buy button
+        <Plus /> Add gift card button
       </Button>
     );
   }
@@ -145,40 +144,43 @@ function PayPalButtonEditor({
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-dashed p-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">PayPal buy button</span>
+        <span className="text-sm font-medium">Gift card button</span>
         <Button
           type="button"
           variant="outline"
           size="icon"
-          aria-label="Remove PayPal button"
-          onClick={() => setValue(`columns.${columnIndex}.payPalButton`, undefined)}
+          aria-label="Remove gift card button"
+          onClick={() => setValue(`columns.${columnIndex}.giftCardButton`, undefined)}
         >
           <Trash2 />
         </Button>
       </div>
       <Controller
         control={control}
-        name={`columns.${columnIndex}.payPalButton.hostedButtonId`}
+        name={`columns.${columnIndex}.giftCardButton.label`}
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid || undefined}>
-            <FieldLabel>PayPal hosted button ID</FieldLabel>
-            <Input placeholder="e.g. 5XREDN4JE68C6" {...field} />
+            <FieldLabel>Button text</FieldLabel>
+            <Input placeholder="Buy a Gift Card" {...field} />
             <FieldError errors={[fieldState.error]} />
           </Field>
         )}
       />
       <Controller
         control={control}
-        name={`columns.${columnIndex}.payPalButton.itemName`}
+        name={`columns.${columnIndex}.giftCardButton.url`}
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid || undefined}>
-            <FieldLabel>Item name (shown above the dropdown)</FieldLabel>
-            <Input placeholder="Purchase a Gift Card" {...field} />
+            <FieldLabel>Gift card page link</FieldLabel>
+            <Input placeholder="https://www.bookedandnoted.com/book/your-studio/gift-card" {...field} />
             <FieldError errors={[fieldState.error]} />
           </Field>
         )}
       />
-      <PayPalButtonOptions control={control} columnIndex={columnIndex} />
+      <p className="text-xs text-muted-foreground">
+        Opens your online gift card page in a new tab, where customers pick a service or amount
+        and pay by card.
+      </p>
     </div>
   );
 }
@@ -291,62 +293,6 @@ function SquareButtonEditor({
         Create this link from your Square Dashboard (Online Checkout &rarr; Checkout Links). A
         matching QR code is generated automatically.
       </p>
-    </div>
-  );
-}
-
-function PayPalButtonOptions({
-  control,
-  columnIndex,
-}: {
-  control: Control<ColumnsContent>;
-  columnIndex: number;
-}) {
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: `columns.${columnIndex}.payPalButton.options`,
-  });
-
-  return (
-    <div className="flex flex-col gap-2">
-      <FieldLabel>Dropdown options</FieldLabel>
-      {fields.map((field, optionIndex) => (
-        <div key={field.id} className="flex items-end gap-2">
-          <Controller
-            control={control}
-            name={`columns.${columnIndex}.payPalButton.options.${optionIndex}.label`}
-            render={({ field }) => (
-              <Field className="flex-1">
-                <FieldLabel>Label</FieldLabel>
-                <Input placeholder="1 Hour Massage $95.00 USD" {...field} />
-              </Field>
-            )}
-          />
-          <Controller
-            control={control}
-            name={`columns.${columnIndex}.payPalButton.options.${optionIndex}.value`}
-            render={({ field }) => (
-              <Field className="flex-1">
-                <FieldLabel>PayPal option value</FieldLabel>
-                <Input placeholder="1 Hour Massage" {...field} />
-              </Field>
-            )}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            aria-label="Remove option"
-            disabled={fields.length <= 1}
-            onClick={() => remove(optionIndex)}
-          >
-            <Trash2 />
-          </Button>
-        </div>
-      ))}
-      <Button type="button" variant="outline" onClick={() => append({ label: "", value: "" })}>
-        <Plus /> Add option
-      </Button>
     </div>
   );
 }

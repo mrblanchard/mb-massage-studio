@@ -55,7 +55,7 @@ export function ColumnsSection({
               <Prose html={column.content} className="text-muted-foreground" />
             )}
             <PaymentMethods
-              payPalButton={column.payPalButton}
+              giftCardButton={column.giftCardButton}
               venmoButton={column.venmoButton}
               squareButton={column.squareButton}
               venmoQr={column.venmoQr ?? null}

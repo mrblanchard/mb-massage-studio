@@ -50,7 +50,7 @@ export async function updateTypographySettings(values: StyleSettingsValues) {
     })
     .where(eq(siteSettings.id, 1));
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
 
   return { success: true };

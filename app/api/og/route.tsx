@@ -50,6 +50,9 @@ export async function GET(request: NextRequest) {
     {
       width: 1200,
       height: 630,
+      // Drawing the picture is slow: Vercel's cache keeps each one for a week
+      // instead of drawing it again for every link preview.
+      headers: { "Cache-Control": "public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400" },
     }
   );
 }

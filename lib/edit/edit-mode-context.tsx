@@ -1,6 +1,8 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+import { EDITOR_COOKIE } from "@/lib/edit/editor-cookie";
 
 import type { SectionStyleOverrides } from "@/lib/sections/section-style";
 import type { SectionType } from "@/lib/sections/types";
@@ -56,15 +58,39 @@ const EditModeContext = createContext<EditModeContextValue>({
   clearSectionStyleTarget: () => {},
 });
 
+/**
+ * Public pages are cached and shared by every visitor, so whether this
+ * visitor can edit is worked out here in the browser, not on the server.
+ * Only a browser that has signed in to /admin carries the editor marker
+ * cookie, so everyone else never asks. The edit actions themselves still
+ * check the sign-in on the server (requireAuth).
+ */
+function useCanEdit(): boolean {
+  const [canEdit, setCanEdit] = useState(false);
+  useEffect(() => {
+    if (!document.cookie.split("; ").some((c) => c.startsWith(`${EDITOR_COOKIE}=`))) return;
+    let stopped = false;
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((session) => {
+        if (!stopped) setCanEdit(!!session?.user);
+      })
+      .catch(() => {});
+    return () => {
+      stopped = true;
+    };
+  }, []);
+  return canEdit;
+}
+
 export function EditModeProvider({
-  canEdit,
   initialStyleSettings,
   children,
 }: {
-  canEdit: boolean;
   initialStyleSettings?: StyleSettingsValues;
   children: ReactNode;
 }) {
+  const canEdit = useCanEdit();
   const [isEditMode, setIsEditMode] = useState(false);
   const [styleSettings, setStyleSettings] = useState<StyleSettingsValues>(
     initialStyleSettings ?? defaultStyleSettings

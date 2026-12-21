@@ -72,7 +72,7 @@ export async function updateSiteSettings(values: SiteSettingsFormValues) {
     .values({ id: 1, ...record })
     .onConflictDoUpdate({ target: siteSettings.id, set: record });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
 
   return { success: true };

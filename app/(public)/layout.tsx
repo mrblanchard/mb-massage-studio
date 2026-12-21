@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 
-import { auth } from "@/auth";
 import { EditModeToggle } from "@/components/edit/edit-mode-toggle";
 import { FooterEditWrapper } from "@/components/edit/footer-edit-wrapper";
 import { HeaderEditWrapper } from "@/components/edit/header-edit-wrapper";
@@ -28,11 +27,9 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [settings, session, homePage] = await Promise.all([
-    getSiteSettings(),
-    auth(),
-    getPageBySlug(""),
-  ]);
+  // No sign-in check here: it would rebuild every page for every visitor.
+  // Edit access is worked out in the browser (EditModeProvider).
+  const [settings, homePage] = await Promise.all([getSiteSettings(), getPageBySlug("")]);
   const homeSections = (homePage?.sections ?? []).map((s) => ({
     id: s.id,
     label: sectionRegistry[s.type]?.label ?? s.type,
@@ -60,7 +57,7 @@ export default async function PublicLayout({
   };
 
   return (
-    <EditModeProvider canEdit={!!session?.user} initialStyleSettings={initialStyleSettings}>
+    <EditModeProvider initialStyleSettings={initialStyleSettings}>
       {cfAnalyticsToken && (
         <Script
           src="https://static.cloudflareinsights.com/beacon.min.js"

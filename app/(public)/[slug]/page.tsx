@@ -5,6 +5,13 @@ import { SectionList } from "@/components/sections/section-list";
 import { getPageBySlug } from "@/lib/db/queries/pages";
 import { resolvePageSections } from "@/lib/sections/resolve-sections";
 
+// Each page is built on its first visit and then served from Vercel's cache
+// to everyone; saving it in the editor rebuilds it (revalidatePath).
+// Without this, every visit rebuilt the page on the server.
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {

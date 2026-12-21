@@ -6,6 +6,11 @@ import { Prose } from "@/components/ui/prose";
 import { getPostBySlug } from "@/lib/db/queries/posts";
 import { postContentSchema } from "@/lib/blog/schema";
 
+// Built on first visit, then cached; saving the post rebuilds it.
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {

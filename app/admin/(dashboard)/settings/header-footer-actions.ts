@@ -36,7 +36,7 @@ export async function updateHeaderSettings(values: HeaderSettingsValues) {
     })
     .where(eq(siteSettings.id, 1));
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
 
   return { success: true };
@@ -63,7 +63,7 @@ export async function updateFooterSettings(values: FooterSettingsValues) {
     })
     .where(eq(siteSettings.id, 1));
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
 
   return { success: true };
